@@ -38,7 +38,10 @@ export function SourceForm({ disabled, onAdd }: SourceFormProps) {
         <input
           id="title"
           value={title}
-          onChange={(event) => setTitle(event.target.value)}
+          onChange={(event) => {
+            setTitle(event.target.value)
+            setError(null)
+          }}
           placeholder="Например, Документация NestJS"
           aria-invalid={error !== null}
           aria-describedby="title-error"
