@@ -1,6 +1,8 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import type { Source } from './source.interface.js';
 
+const MAX_TITLE_LENGTH = 200;
+
 @Injectable()
 export class SourcesService {
   // Записи живут только в памяти процесса: перезапуск NestJS очищает массив.
@@ -17,9 +19,16 @@ export class SourcesService {
       throw new BadRequestException('Название источника не может быть пустым');
     }
 
+    const trimmed = title.trim();
+    if (trimmed.length > MAX_TITLE_LENGTH) {
+      throw new BadRequestException(
+        `Название не может быть длиннее ${MAX_TITLE_LENGTH} символов`,
+      );
+    }
+
     const source: Source = {
       id: this.nextId++,
-      title: title.trim(),
+      title: trimmed,
       createdAt: new Date().toISOString(),
     };
     this.sources.push(source);

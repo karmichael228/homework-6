@@ -42,4 +42,17 @@ describe('/sources', () => {
       await request(app.getHttpServer()).get('/sources').expect(200, []);
     },
   );
+
+  it('POST принимает 200 символов и отклоняет 201', async () => {
+    await request(app.getHttpServer())
+      .post('/sources')
+      .send({ title: 'я'.repeat(201) })
+      .expect(400);
+    await request(app.getHttpServer()).get('/sources').expect(200, []);
+
+    await request(app.getHttpServer())
+      .post('/sources')
+      .send({ title: 'я'.repeat(200) })
+      .expect(201);
+  });
 });
