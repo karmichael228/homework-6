@@ -10,6 +10,7 @@ export default function App() {
   const [sources, setSources] = useState<Source[]>([])
   const [status, setStatus] = useState<Status>('loading')
   const [loadError, setLoadError] = useState('')
+  const [attempt, setAttempt] = useState(0)
   const [query, setQuery] = useState('')
 
   const needle = query.trim().toLowerCase()
@@ -36,7 +37,12 @@ export default function App() {
     return () => {
       active = false
     }
-  }, [])
+  }, [attempt])
+
+  function handleRetry() {
+    setStatus('loading')
+    setAttempt((current) => current + 1)
+  }
 
   async function handleAdd(title: string) {
     const created = await createSource(title)
@@ -55,10 +61,12 @@ export default function App() {
 
       {status === 'loading' && <p className="note">Загружаем список…</p>}
       {status === 'error' && (
-        <p className="error" role="alert">
-          Не удалось загрузить список: {loadError}. Обновите страницу, чтобы
-          повторить.
-        </p>
+        <div className="load-error" role="alert">
+          <p className="error">Не удалось загрузить список: {loadError}</p>
+          <button type="button" onClick={handleRetry}>
+            Повторить
+          </button>
+        </div>
       )}
       {status === 'ready' && (
         <>

@@ -121,3 +121,9 @@ button:focus-visible {
   align-self: center;
   color: var(--muted);
 }
+
+.load-error {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
