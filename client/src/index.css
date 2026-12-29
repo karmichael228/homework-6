@@ -112,3 +112,12 @@ button:focus-visible {
   color: var(--muted);
   font-size: 0.875rem;
 }
+
+.search {
+  margin-top: 20px;
+}
+
+.search output {
+  align-self: center;
+  color: var(--muted);
+}

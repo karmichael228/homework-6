@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { createSource, fetchSources, type Source } from './api/sources'
 import { SourceForm } from './components/SourceForm'
 import { SourceList } from './components/SourceList'
+import { SourceSearch } from './components/SourceSearch'
 
 type Status = 'loading' | 'ready' | 'error'
 
@@ -9,27 +10,39 @@ export default function App() {
   const [sources, setSources] = useState<Source[]>([])
   const [status, setStatus] = useState<Status>('loading')
   const [loadError, setLoadError] = useState('')
+  const [query, setQuery] = useState('')
+
+  const needle = query.trim().toLowerCase()
+  const visible = sources.filter((source) =>
+    source.title.toLowerCase().includes(needle),
+  )
 
   useEffect(() => {
-    const controller = new AbortController()
+    // В StrictMode эффект запускается дважды: ответ снятого эффекта пропускаем.
+    let active = true
 
-    fetchSources(controller.signal)
+    fetchSources()
       .then((loaded) => {
+        if (!active) return
         setSources(loaded)
         setStatus('ready')
       })
       .catch((reason: Error) => {
-        if (controller.signal.aborted) return
+        if (!active) return
         setLoadError(reason.message)
         setStatus('error')
       })
 
-    return () => controller.abort()
+    return () => {
+      active = false
+    }
   }, [])
 
   async function handleAdd(title: string) {
     const created = await createSource(title)
     setSources((current) => [...current, created])
+    // Сброс поиска, чтобы новая запись не оказалась скрыта фильтром.
+    setQuery('')
   }
 
   return (
@@ -48,10 +61,24 @@ export default function App() {
         </p>
       )}
       {status === 'ready' && (
-        <SourceList
-          sources={sources}
-          emptyText="Пока пусто. Добавьте первый источник."
-        />
+        <>
+          {sources.length > 0 && (
+            <SourceSearch
+              query={query}
+              onChange={setQuery}
+              found={visible.length}
+              total={sources.length}
+            />
+          )}
+          <SourceList
+            sources={visible}
+            emptyText={
+              sources.length === 0
+                ? 'Пока пусто. Добавьте первый источник.'
+                : 'По этому запросу ничего не найдено.'
+            }
+          />
+        </>
       )}
     </main>
   )

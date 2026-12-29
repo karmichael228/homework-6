@@ -17,8 +17,8 @@ async function readJson<T>(response: Response): Promise<T> {
   throw new Error(`Сервер недоступен или вернул ошибку (HTTP ${response.status})`)
 }
 
-export async function fetchSources(signal: AbortSignal): Promise<Source[]> {
-  return readJson(await fetch(SOURCES_URL, { signal }))
+export async function fetchSources(): Promise<Source[]> {
+  return readJson(await fetch(SOURCES_URL))
 }
 
 export async function createSource(title: string): Promise<Source> {
